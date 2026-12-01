@@ -22,6 +22,7 @@ type Property = {
   property_type?: string | null
   cover_image?: string | null
   bedrooms?: number | null
+  featured?: boolean | null
 }
 
 type PropertyImage = { property_id: string; image_url: string; is_cover: boolean; sort_order: number }
@@ -77,7 +78,7 @@ export function PropertiesPage({ properties, images, filterOptions, whatsappUrl,
           const area = [property.covered_area_m2, property.land_area_m2, property.area].find((value) => Number.parseFloat(String(value ?? '').replace(',', '.')) > 0)
           const bedroomCount = Number(property.bedrooms)
           const keyFacts = [bedroomCount > 0 ? `${bedroomCount} dorm` : null, area === undefined ? null : displayArea(area)].filter(Boolean).join(' · ')
-          return <Link className="property-card property-long-card" href={`/propiedades/${property.id}`} key={property.id}><div className="property-image"><Image src={image} alt={property.title} fill sizes="(max-width: 700px) 100vw, 80vw" /><span className="image-number">{String(index + 1).padStart(2, '0')}</span></div><div className="property-meta"><p className="eyebrow">{type}</p><h2>{property.title}</h2><p>{displayLocation(property)}</p><div className="property-bottom"><span>{displayPrice(property.price)}</span>{keyFacts && <span>{keyFacts}</span>}</div></div></Link>
+          return <Link className="property-card property-long-card" href={`/propiedades/${property.id}`} key={property.id}><div className="property-image"><Image src={image} alt={property.title} fill sizes="(max-width: 700px) 100vw, 80vw" /><span className="image-number">{String(index + 1).padStart(2, '0')}</span>{property.featured && <span className="property-featured-badge">Destacada</span>}</div><div className="property-meta"><p className="eyebrow">{type}</p><h2>{property.title}</h2><p>{displayLocation(property)}</p><div className="property-bottom"><span>{displayPrice(property.price)}</span>{keyFacts && <span>{keyFacts}</span>}</div></div></Link>
         })}
         {!visibleProperties.length && <p className="properties-empty">No hay propiedades que coincidan con los filtros.</p>}
       </section>

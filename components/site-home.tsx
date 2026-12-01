@@ -17,6 +17,7 @@ type Property = {
   description?: string | null
   status?: string | null
   cover_image?: string | null
+  featured?: boolean | null
 }
 
 type NewsItem = {
@@ -102,8 +103,9 @@ export function SiteHome({ properties, news, settings }: { properties: Property[
   const contactEmail = settings?.contactEmail || 'hola@carolinadeorta.com'
   const projectImages = (() => { try { return JSON.parse(settings?.projectImagesJson || '[]') as string[] } catch { return [] } })()
   const projectImage = projectImages[0] || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=85'
-  const displayProperties: DisplayProperty[] = properties.length > 0
-    ? properties.map((property, index) => {
+  const selectedProperties = (properties.some((property) => property.featured) ? properties.filter((property) => property.featured) : properties).slice(0, 3)
+  const displayProperties: DisplayProperty[] = selectedProperties.length > 0
+    ? selectedProperties.map((property, index) => {
         const fallback = fallbackProperties[index % fallbackProperties.length]
         return {
           id: property.id,

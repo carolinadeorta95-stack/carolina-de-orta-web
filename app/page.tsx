@@ -12,6 +12,7 @@ type Property = {
   description: string | null
   status: string | null
   cover_image: string | null
+  featured: boolean | null
 }
 
 export type NewsItem = {
@@ -49,7 +50,7 @@ export default async function Page() {
   try {
     const supabase = await createClient()
     const [{ data: propertyData, error: propertyError }, { data: propertyImageData }, { data: settingData, error: settingsError }, { data: newsData, error: newsError }] = await Promise.all([
-      supabase.from('properties').select('id, title, location, price, area, description, status, cover_image, covered_area_m2, land_area_m2').eq('published', true).order('created_at', { ascending: false }),
+      supabase.from('properties').select('id, title, location, price, area, description, status, cover_image, covered_area_m2, land_area_m2, featured').eq('published', true).order('created_at', { ascending: false }),
       supabase.from('property_images').select('property_id, image_url, is_cover, sort_order').order('sort_order'),
       supabase.from('site_settings').select('key, value'),
       supabase.from('news').select('id, title, excerpt, content, category, cover_image, video_url, media_type, published_at').eq('status', 'published').order('published_at', { ascending: false }),

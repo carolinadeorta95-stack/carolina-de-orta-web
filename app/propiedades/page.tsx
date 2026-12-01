@@ -17,6 +17,7 @@ type Property = {
   operation_type?: string | null
   property_type?: string | null
   cover_image?: string | null
+  featured?: boolean | null
 }
 
 type PropertyImage = { property_id: string; image_url: string; is_cover: boolean; sort_order: number }
@@ -24,7 +25,7 @@ type PropertyImage = { property_id: string; image_url: string; is_cover: boolean
 export default async function PropertiesRoute() {
   const supabase = await createClient()
   const [{ data: properties }, { data: images }, { data: settings }] = await Promise.all([
-    supabase.from('properties').select('id, property_code, title, location, price, area, covered_area_m2, land_area_m2, bedrooms, status, operation_type, property_type, cover_image').eq('published', true).order('created_at', { ascending: false }),
+    supabase.from('properties').select('id, property_code, title, location, price, area, covered_area_m2, land_area_m2, bedrooms, status, operation_type, property_type, cover_image, featured').eq('published', true).order('created_at', { ascending: false }),
     supabase.from('property_images').select('property_id, image_url, is_cover, sort_order').order('sort_order'),
     supabase.from('site_settings').select('key, value').in('key', ['propertyOperationsJson', 'propertyTypesJson', 'propertyZonesJson', 'contactWhatsapp', 'propertiesKicker', 'propertiesTitle', 'logoUrl']),
   ])
