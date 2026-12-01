@@ -110,3 +110,16 @@ a { color: inherit; text-decoration: none; }
   .home-page .about-image { margin: 0 auto; max-width: 360px; }
   .site-footer .home-container { align-items: start; flex-direction: column; gap: 13px; }
 }
+
+.properties-page > .site-header > .home-container {
+  max-width: none;
+  padding-left: max(7vw, calc((100vw - 1440px) / 2));
+  padding-right: max(7vw, calc((100vw - 1440px) / 2));
+}
+
+@media (max-width: 700px) {
+  .properties-page > .site-header .main-nav {
+    padding-left: 7vw;
+    padding-right: 7vw;
+  }
+}
