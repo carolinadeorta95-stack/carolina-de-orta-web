@@ -4,7 +4,6 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useState } from 'react'
 import { Menu, X } from 'lucide-react'
-import { SITE_SECTION_VISIBILITY } from '@/lib/site-visibility'
 
 type SiteHeaderProps = {
   homePage?: boolean
@@ -13,6 +12,10 @@ type SiteHeaderProps = {
   propertiesLabel?: string
   aboutLabel?: string
   contactLabel?: string
+  projectsLabel?: string
+  actualityLabel?: string
+  projectsVisible?: boolean
+  actualityVisible?: boolean
 }
 
 export function SiteHeader({
@@ -22,13 +25,19 @@ export function SiteHeader({
   propertiesLabel = 'Propiedades',
   aboutLabel = 'Sobre mí',
   contactLabel = 'Contacto',
+  projectsLabel = 'Proyectos',
+  actualityLabel = 'Actualidad',
+  projectsVisible = false,
+  actualityVisible = false,
 }: SiteHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false)
-  const sectionHref = (section: string) => homePage ? `#${section}` : `/#${section}`
   const navigationItems = [
-    ...(SITE_SECTION_VISIBILITY.properties ? [{ label: propertiesLabel, href: homePage ? '#propiedades' : '/propiedades' }] : []),
-    ...(SITE_SECTION_VISIBILITY.about ? [{ label: aboutLabel, href: sectionHref('sobre-mí') }] : []),
-    ...(SITE_SECTION_VISIBILITY.contact ? [{ label: contactLabel, href: sectionHref('contacto') }] : []),
+    ...(!homePage ? [{ label: 'Inicio', href: '/' }] : []),
+    { label: propertiesLabel, href: '/propiedades' },
+    ...(projectsVisible ? [{ label: projectsLabel, href: '/proyectos' }] : []),
+    ...(actualityVisible ? [{ label: actualityLabel, href: '/actualidad' }] : []),
+    { label: aboutLabel, href: '/sobre-mi' },
+    { label: contactLabel, href: '/contacto' },
   ]
 
   return (

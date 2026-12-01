@@ -45,7 +45,7 @@ function displayArea(value: string | number | null | undefined) {
   return /m²|m2/i.test(text) ? text : `${text} m²`
 }
 
-export function PropertiesPage({ properties, images, filterOptions, initialOperation = '', whatsappUrl, kicker, title, logoUrl }: { properties: Property[]; images: PropertyImage[]; filterOptions?: { operations: string[]; types: string[]; zones: string[] }; initialOperation?: string; whatsappUrl?: string; kicker?: string; title?: string; logoUrl?: string }) {
+export function PropertiesPage({ properties, images, filterOptions, initialOperation = '', whatsappUrl, kicker, title, logoUrl, brandName, menuProperties, menuProjects, menuJournal, menuAbout, menuContact, projectsVisible, actualityVisible, dataUnavailable = false }: { properties: Property[]; images: PropertyImage[]; filterOptions?: { operations: string[]; types: string[]; zones: string[] }; initialOperation?: string; whatsappUrl?: string; kicker?: string; title?: string; logoUrl?: string; brandName?: string; menuProperties?: string; menuProjects?: string; menuJournal?: string; menuAbout?: string; menuContact?: string; projectsVisible?: boolean; actualityVisible?: boolean; dataUnavailable?: boolean }) {
   const [operation, setOperation] = useState(initialOperation)
   const [type, setType] = useState('')
   const [zone, setZone] = useState('')
@@ -65,7 +65,7 @@ export function PropertiesPage({ properties, images, filterOptions, initialOpera
 
   return (
     <main className="site-shell properties-page">
-      <SiteHeader logoUrl={logoUrl} />
+      <SiteHeader brandName={brandName} logoUrl={logoUrl} propertiesLabel={menuProperties} projectsLabel={menuProjects} actualityLabel={menuJournal} aboutLabel={menuAbout} contactLabel={menuContact} projectsVisible={projectsVisible} actualityVisible={actualityVisible} />
       <section className="properties-page-intro section-pad"><div className="section-kicker">{kicker || '02 / PROPIEDADES'}</div><h1>{title || 'ESPACIOS PARA HABITAR'}</h1><p>Propiedades seleccionadas en Patagonia.</p></section>
       <section className="property-filters section-pad" aria-label="Filtrar propiedades"><label>Operación<select value={operation} onChange={(event) => setOperation(event.target.value)}><option value="">Todas</option>{operations.map((item) => <option key={item}>{item}</option>)}</select></label><label>Tipo<select value={type} onChange={(event) => setType(event.target.value)}><option value="">Todos</option>{types.map((item) => <option key={item}>{item}</option>)}</select></label><label>Zona<select value={zone} onChange={(event) => setZone(event.target.value)}><option value="">Todas</option>{zones.map((item) => <option key={item}>{item}</option>)}</select></label><label>Precio mínimo<input inputMode="decimal" value={minPrice} onChange={(event) => setMinPrice(event.target.value)} /></label><label>Precio máximo<input inputMode="decimal" value={maxPrice} onChange={(event) => setMaxPrice(event.target.value)} /></label></section>
       <section className="properties-long-list section-pad gray-section" aria-label="Propiedades publicadas">
@@ -79,7 +79,7 @@ export function PropertiesPage({ properties, images, filterOptions, initialOpera
           const keyFacts = [bedroomCount > 0 ? `${bedroomCount} dorm` : null, area === undefined ? null : displayArea(area)].filter(Boolean).join(' · ')
           return <Link className="property-card property-long-card" href={`/propiedades/${property.id}`} key={property.id}><div className="property-image"><Image src={image} alt={property.title} fill sizes="(max-width: 700px) 100vw, 80vw" /><span className="image-number">{String(index + 1).padStart(2, '0')}</span>{property.featured && <span className="property-featured-badge">Destacada</span>}</div><div className="property-meta"><p className="eyebrow">{type}</p><h2>{property.title}</h2><p>{displayLocation(property)}</p><div className="property-bottom"><span>{displayPrice(property.price)}</span>{keyFacts && <span>{keyFacts}</span>}</div></div></Link>
         })}
-        {!visibleProperties.length && <p className="properties-empty">No hay propiedades que coincidan con los filtros.</p>}
+        {!visibleProperties.length && <p className="properties-empty" role="status">{dataUnavailable ? 'No se pudo conectar con el catálogo de propiedades en este momento.' : 'No hay propiedades que coincidan con los filtros.'}</p>}
       </section>
       <WhatsAppFloat url={whatsappUrl} />
       <SiteFooter />
