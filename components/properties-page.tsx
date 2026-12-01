@@ -43,8 +43,8 @@ function displayArea(value: string | number | null | undefined) {
   return /m²|m2/i.test(text) ? text : `${text} m²`
 }
 
-export function PropertiesPage({ properties, images, filterOptions, whatsappUrl, kicker, title, logoUrl }: { properties: Property[]; images: PropertyImage[]; filterOptions?: { operations: string[]; types: string[]; zones: string[] }; whatsappUrl?: string; kicker?: string; title?: string; logoUrl?: string }) {
-  const [operation, setOperation] = useState('')
+export function PropertiesPage({ properties, images, filterOptions, initialOperation = '', whatsappUrl, kicker, title, logoUrl }: { properties: Property[]; images: PropertyImage[]; filterOptions?: { operations: string[]; types: string[]; zones: string[] }; initialOperation?: string; whatsappUrl?: string; kicker?: string; title?: string; logoUrl?: string }) {
+  const [operation, setOperation] = useState(initialOperation)
   const [type, setType] = useState('')
   const [zone, setZone] = useState('')
   const [minPrice, setMinPrice] = useState('')
