@@ -4,6 +4,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import { WhatsAppFloat } from './whatsapp-float'
+import { SiteHeader } from './site-header'
+import { SiteFooter } from './site-footer'
 
 type Property = {
   id: string
@@ -63,10 +65,7 @@ export function PropertiesPage({ properties, images, filterOptions, initialOpera
 
   return (
     <main className="site-shell properties-page">
-      <header className="site-header">
-        <a className="brand" href="/" aria-label="Carolina de Orta, inicio">{logoUrl ? <Image className="brand-logo" src={logoUrl} alt="Carolina de Orta" width={180} height={54} priority /> : <span>Carolina de Orta</span>}</a>
-        <nav className="main-nav" aria-label="Navegación principal"><a href="/">Inicio</a><a href="/propiedades">Propiedades</a><a href="/#proyectos">Proyectos</a><a href="/#actualidad">Actualidad</a><a href="/#sobre-mí">Sobre mí</a><a href="/#contacto">Contacto</a></nav>
-      </header>
+      <SiteHeader logoUrl={logoUrl} />
       <section className="properties-page-intro section-pad"><div className="section-kicker">{kicker || '02 / PROPIEDADES'}</div><h1>{title || 'ESPACIOS PARA HABITAR'}</h1><p>Propiedades seleccionadas en Patagonia.</p></section>
       <section className="property-filters section-pad" aria-label="Filtrar propiedades"><label>Operación<select value={operation} onChange={(event) => setOperation(event.target.value)}><option value="">Todas</option>{operations.map((item) => <option key={item}>{item}</option>)}</select></label><label>Tipo<select value={type} onChange={(event) => setType(event.target.value)}><option value="">Todos</option>{types.map((item) => <option key={item}>{item}</option>)}</select></label><label>Zona<select value={zone} onChange={(event) => setZone(event.target.value)}><option value="">Todas</option>{zones.map((item) => <option key={item}>{item}</option>)}</select></label><label>Precio mínimo<input inputMode="decimal" value={minPrice} onChange={(event) => setMinPrice(event.target.value)} /></label><label>Precio máximo<input inputMode="decimal" value={maxPrice} onChange={(event) => setMaxPrice(event.target.value)} /></label></section>
       <section className="properties-long-list section-pad gray-section" aria-label="Propiedades publicadas">
@@ -83,7 +82,7 @@ export function PropertiesPage({ properties, images, filterOptions, initialOpera
         {!visibleProperties.length && <p className="properties-empty">No hay propiedades que coincidan con los filtros.</p>}
       </section>
       <WhatsAppFloat url={whatsappUrl} />
-      <footer className="site-footer"><span>© {new Date().getFullYear()} CAROLINA DE ORTA</span><a href="/">Volver al inicio ↑</a></footer>
+      <SiteFooter />
     </main>
   )
 }
