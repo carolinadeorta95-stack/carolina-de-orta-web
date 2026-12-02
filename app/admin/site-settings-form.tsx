@@ -63,7 +63,7 @@ const sectionFields: Record<CmsSection, string[]> = {
   general: ['showProjects', 'showActuality'],
   portada: ['logoUrl', 'brandName', 'heroKicker', 'heroTitle', 'heroDescription', 'heroCta', 'heroImagesJson'],
   introduccion: ['introKicker', 'introTitle', 'introLead', 'introCta'],
-  'home-propiedades': ['propertiesKicker', 'propertiesTitle', 'propertiesCta', 'homePropertiesMode'],
+  'home-propiedades': ['propertiesKicker', 'propertiesTitle', 'propertiesCta', 'showPropertyShortcuts', 'propertiesSaleLabel', 'propertiesRentLabel', 'homePropertiesMode'],
   'home-proyectos': ['projectsKicker', 'projectsTitle', 'projectsDescription', 'projectsCta', 'homeProjectImageUrl'],
   'home-actualidad': ['journalKicker', 'journalTitle', 'journalCta'],
   'home-sobre-mi': ['aboutKicker', 'aboutTitle', 'aboutLead', 'aboutDescription', 'aboutCta', 'homeAboutImageUrl'],
@@ -88,6 +88,8 @@ const fieldLabels: Record<string, string> = {
   propertiesKicker: 'Kicker',
   propertiesTitle: 'Título de sección',
   propertiesCta: 'Enlace "Ver todas"',
+  propertiesSaleLabel: 'Acceso rápido "Venta"',
+  propertiesRentLabel: 'Acceso rápido "Alquiler"',
   projectsKicker: 'Kicker',
   projectsTitle: 'Título',
   projectsDescription: 'Descripción',
@@ -154,6 +156,9 @@ const initialSettings: SiteSettings = {
   propertiesTitle: 'Espacios para habitar.',
   propertiesCta: 'Ver todas',
   homePropertiesMode: 'destacadas',
+  showPropertyShortcuts: 'true',
+  propertiesSaleLabel: 'Venta',
+  propertiesRentLabel: 'Alquiler',
   projectsKicker: '03 / PROYECTOS',
   projectsTitle: 'Ideas que toman forma.',
   projectsDescription: 'Desarrollos seleccionados y oportunidades para invertir en un territorio con identidad, crecimiento y horizonte.',
@@ -473,6 +478,15 @@ export default function SiteSettingsForm({ initialValues, section }: { initialVa
             </select>
             <small className="admin-help">Se muestran hasta 3 propiedades publicadas.</small>
           </label>
+        )}
+
+        {section === 'home-propiedades' && (
+          <div className="admin-visibility-options">
+            <label className="admin-visibility-option">
+              <span><strong>Accesos Venta | Alquiler</strong><small className="admin-help">Muestra los accesos rápidos debajo de &quot;Ver todas&quot; en la página principal. Siempre llevan a /propiedades filtrado por operación.</small></span>
+              <input type="checkbox" checked={valueOf('showPropertyShortcuts') === 'true'} onChange={(event) => update('showPropertyShortcuts', String(event.target.checked))} />
+            </label>
+          </div>
         )}
 
         {section === 'home-proyectos' && renderSingleImage('homeProjectImageUrl', 'Imagen de la sección Proyectos', 'Solo afecta el bloque Proyectos de la página principal.')}
