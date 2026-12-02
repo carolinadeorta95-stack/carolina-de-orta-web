@@ -2,10 +2,11 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowDown, ArrowRight, Play, Plus } from 'lucide-react'
+import { ArrowDown, ArrowRight, Play } from 'lucide-react'
 import { WhatsAppFloat } from './whatsapp-float'
 import { SiteHeader } from './site-header'
 import { SiteFooter } from './site-footer'
+import { InstagramIcon, LinkedinIcon } from './social-icons'
 import { useEffect, useState } from 'react'
 
 type Property = {
@@ -48,6 +49,8 @@ type DisplayProperty = {
   land_area_m2?: number | null
 }
 
+type SiteSettings = Record<string, string | undefined>
+
 const fallbackProperties: DisplayProperty[] = [
   { image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=85', type: 'Casa', operation: 'Venta', title: 'Casa en Barrio Los Faldeos', location: 'San Martín de los Andes', price: 'USD 420.000', area: '186 m²' },
   { image: 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1200&q=85', type: 'Departamento', operation: 'Venta', title: 'Refugio contemporáneo', location: 'Centro · San Martín de los Andes', price: 'USD 198.000', area: '72 m²' },
@@ -58,25 +61,6 @@ const journal = [
   { category: 'Mercado', title: 'Leer el territorio antes de invertir', date: '12.06.24', image: 'https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1000&q=85' },
   { category: 'Análisis', title: 'Patagonia: señales de un mercado que cambia', date: '28.05.24', image: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1000&q=85' },
 ]
-
-type SiteSettings = {
-  brandName?: string
-  logoUrl?: string
-  heroImageUrl?: string
-  heroTitle?: string
-  heroDescription?: string
-  heroImagesJson?: string
-  heroKicker?: string; heroCta?: string
-  introKicker?: string; introLead?: string; introLink?: string; introTitle?: string; introCta?: string
-  propertiesKicker?: string; propertiesTitle?: string; propertiesLink?: string; propertiesCta?: string
-  projectsKicker?: string; projectsTitle?: string; projectsDescription?: string; projectsLink?: string; projectsCta?: string; projectImagesJson?: string
-  journalKicker?: string; journalTitle?: string; journalLink?: string; journalCta?: string
-  aboutKicker?: string; aboutTitle?: string; aboutLead?: string; aboutDescription?: string; aboutImageUrl?: string; aboutCta?: string
-  contactKicker?: string; footerRole?: string
-  menuProperties?: string; menuProjects?: string; menuJournal?: string; menuAbout?: string; menuContact?: string
-  showProjects?: string; showActuality?: string
-  contactTitle?: string; contactDescription?: string; contactEmail?: string; instagramUrl?: string; linkedinUrl?: string; whatsappUrl?: string; contactInstagram?: string; contactLinkedin?: string; contactWhatsapp?: string; footerBrand?: string; footerAddress?: string; footerLegal?: string; footerCredit?: string
-}
 
 function displayHomePrice(value: string | number | null | undefined) {
   if (value === null || value === undefined) return '—'
@@ -111,9 +95,12 @@ export function SiteHome({ properties, news, settings }: { properties: Property[
   const contactTitle = settings?.contactTitle || 'Hagamos lugar a una conversación.'
   const contactDescription = settings?.contactDescription || 'Si estás pensando en comprar, vender o invertir en Patagonia, escribime.'
   const contactEmail = settings?.contactEmail || 'hola@carolinadeorta.com'
-  const projectImages = (() => { try { return JSON.parse(settings?.projectImagesJson || '[]') as string[] } catch { return [] } })()
-  const projectImage = projectImages[0] || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=85'
-  const selectedProperties = (properties.some((property) => property.featured) ? properties.filter((property) => property.featured) : properties).slice(0, 3)
+  const projectImage = settings?.homeProjectImageUrl || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=85'
+  const aboutImage = settings?.homeAboutImageUrl || 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=900&q=85'
+  const propertyPool = settings?.homePropertiesMode === 'recientes'
+    ? properties
+    : properties.some((property) => property.featured) ? properties.filter((property) => property.featured) : properties
+  const selectedProperties = propertyPool.slice(0, 3)
   const projectsVisible = settings?.showProjects === 'true'
   const actualityVisible = settings?.showActuality === 'true'
   const visibleSections = ['intro', 'properties', ...(projectsVisible ? ['projects'] : []), ...(actualityVisible ? ['journal'] : []), 'about', 'contact']
@@ -152,9 +139,9 @@ export function SiteHome({ properties, news, settings }: { properties: Property[
 
       {actualityVisible && <section id="actualidad" className="journal-section section-pad"><div className="home-container max-w-6xl mx-auto px-6 md:px-12"><div className="section-heading"><div><div className="section-kicker">{numberedKicker(settings?.journalKicker, sectionNumbers.journal, 'ACTUALIDAD')}</div><h2 className="section-title text-3xl md:text-5xl font-normal tracking-tight leading-[1.1]">{journalTitle}</h2></div><Link className="text-link" href="/actualidad">{settings?.journalCta || 'Ver actualidad'} <ArrowRight size={16} /></Link></div><div className="journal-grid">{(news?.length ? news : journal).map((item) => { const isNews = 'id' in item; const title = item.title; const category = item.category || 'Actualidad'; const image = 'cover_image' in item ? item.cover_image : item.image; const date = 'published_at' in item ? (item.published_at ? new Date(item.published_at).toLocaleDateString('es-AR') : '') : item.date; return <article className="journal-card" key={isNews ? item.id : item.title}><div className="journal-image">{image ? <Image src={image} alt={title} fill sizes="(max-width: 700px) 100vw, 50vw" /> : <div className="journal-image-empty" aria-hidden="true" />}{isNews && item.media_type === 'video' && <span className="play-mark"><Play size={14} fill="currentColor" /></span>}</div><div className="journal-info"><div><p className="eyebrow">{category}</p><h3>{title}</h3></div><span>{date}</span></div></article> })}</div></div></section>}
 
-      <section id="sobre-mí" className="about-section section-pad bg-white border-t border-neutral-200/80"><div className="about-layout home-container max-w-6xl mx-auto px-6 md:px-12"><div className="about-image"><Image src={settings?.aboutImageUrl || 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=900&q=85'} alt="Retrato editorial de Carolina de Orta" fill sizes="(max-width: 800px) 100vw, 35vw" /></div><div className="about-copy"><div className="section-kicker">{numberedKicker(settings?.aboutKicker, sectionNumbers.about, 'SOBRE MÍ')}</div><h2 className="section-title text-3xl md:text-5xl font-normal tracking-tight leading-[1.1]">{aboutTitle}</h2><p className="lead">{aboutLead}</p><p>{aboutDescription}</p><Link href="/contacto" className="text-link">{settings?.aboutCta || 'Hablemos'} <ArrowRight size={16} /></Link></div></div></section>
+      <section id="sobre-mí" className="about-section section-pad bg-white border-t border-neutral-200/80"><div className="about-layout home-container max-w-6xl mx-auto px-6 md:px-12"><div className="about-image"><Image src={aboutImage} alt="Retrato editorial de Carolina de Orta" fill sizes="(max-width: 800px) 100vw, 35vw" /></div><div className="about-copy"><div className="section-kicker">{numberedKicker(settings?.aboutKicker, sectionNumbers.about, 'SOBRE MÍ')}</div><h2 className="section-title text-3xl md:text-5xl font-normal tracking-tight leading-[1.1]">{aboutTitle}</h2><p className="lead">{aboutLead}</p><p>{aboutDescription}</p><Link href="/contacto" className="text-link">{settings?.aboutCta || 'Hablemos'} <ArrowRight size={16} /></Link></div></div></section>
 
-      <section id="contacto" className="contact-section section-pad"><div className="home-container max-w-6xl mx-auto px-6 md:px-12"><div className="section-kicker light">{numberedKicker(settings?.contactKicker, sectionNumbers.contact, 'CONTACTO')}</div><div className="contact-grid"><h2 className="section-title text-3xl md:text-5xl font-normal tracking-tight leading-[1.1]">{contactTitle}</h2><div><p>{contactDescription}</p><a href={`mailto:${contactEmail}`} className="contact-email">{contactEmail} <ArrowRight size={18} /></a><div className="socials"><a href={settings?.contactInstagram || settings?.instagramUrl || '#contacto'} aria-label="Instagram">IG</a><a href={settings?.contactLinkedin || settings?.linkedinUrl || '#contacto'} aria-label="LinkedIn">in</a><a href={settings?.contactWhatsapp || settings?.whatsappUrl || '#contacto'} aria-label="WhatsApp"><Plus size={18} /></a></div></div></div></div></section>
+      <section id="contacto" className="contact-section section-pad"><div className="home-container max-w-6xl mx-auto px-6 md:px-12"><div className="section-kicker light">{numberedKicker(settings?.contactKicker, sectionNumbers.contact, 'CONTACTO')}</div><div className="contact-grid"><h2 className="section-title text-3xl md:text-5xl font-normal tracking-tight leading-[1.1]">{contactTitle}</h2><div><p>{contactDescription}</p><a href={`mailto:${contactEmail}`} className="contact-email">{contactEmail} <ArrowRight size={18} /></a><div className="socials">{settings?.contactInstagram && <a href={settings.contactInstagram} target="_blank" rel="noreferrer" aria-label="Instagram"><InstagramIcon /></a>}{settings?.contactLinkedin && <a href={settings.contactLinkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><LinkedinIcon /></a>}</div></div></div></div></section>
 
       <WhatsAppFloat url={settings?.contactWhatsapp} />
       <SiteFooter brand={settings?.footerBrand} role={settings?.footerRole} credit={settings?.footerCredit || 'Volver arriba ↑'} href="#inicio" />

@@ -43,7 +43,7 @@ export function SiteHeader({
   return (
     <header className="site-header">
       <div className="home-container max-w-6xl mx-auto px-6 md:px-12">
-        <Link className="brand" href={homePage ? '#inicio' : '/'} aria-label={`${brandName}, inicio`}>
+        <Link className="brand" href="/" aria-label={`${brandName}, inicio`}>
           {logoUrl ? <Image className="brand-logo" src={logoUrl} alt={brandName} width={180} height={54} priority /> : <span>{brandName}</span>}
         </Link>
         <nav id="primary-navigation" className={`main-nav ml-auto whitespace-nowrap shrink-0${menuOpen ? ' is-open' : ''}`} aria-label="Navegación principal">

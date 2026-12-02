@@ -1,3 +1,4 @@
+import { notFound } from 'next/navigation'
 import { ActualityPage } from '@/components/site-interior-pages'
 import { createClient } from '@/lib/supabase/server'
 import { loadSiteSettings } from '@/lib/site-settings'
@@ -20,5 +21,6 @@ export default async function ActualityRoute() {
       }
     })(),
   ])
+  if (settings.showActuality !== 'true') notFound()
   return <ActualityPage settings={settings} news={news} />
 }
