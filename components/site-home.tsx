@@ -135,7 +135,7 @@ export function SiteHome({ properties, news, settings }: { properties: Property[
       <section id="inicio" className="hero-section">
         <div className="hero-image"><Image src={heroImage} alt="Paisaje patagónico de montaña y lago" fill priority sizes="100vw" /></div>
         <div className="hero-overlay" />
-        <div className="hero-copy home-container max-w-6xl mx-auto px-6 md:px-12"><p className="eyebrow light">{settings?.heroKicker || 'REAL ESTATE · ECONOMÍA · PATAGONIA'}</p><h1 className="text-4xl md:text-6xl">{heroTitle}</h1><p className="hero-description">{heroDescription}</p><a className="text-link light-link" href="#propiedades">{settings?.heroCta || 'Explorar propiedades'} <ArrowRight size={16} /></a></div>
+        <div className="hero-copy home-container max-w-6xl mx-auto px-6 md:px-12"><p className="eyebrow light">{settings?.heroKicker || 'REAL ESTATE · ECONOMÍA · PATAGONIA'}</p><h1 className="text-4xl md:text-6xl">{heroTitle}</h1><p className="hero-description">{heroDescription}</p>{propertiesVisible && <a className="text-link light-link" href="#propiedades">{settings?.heroCta || 'Explorar propiedades'} <ArrowRight size={16} /></a>}</div>
         <div className="hero-index">01 <span>/</span> 04</div><a href="#intro" className="scroll-cue" aria-label="Continuar"><ArrowDown size={17} /></a>
       </section>
 
@@ -153,7 +153,7 @@ export function SiteHome({ properties, news, settings }: { properties: Property[
 
       {contactVisible && <section id="contacto" className="contact-section section-pad"><div className="home-container max-w-6xl mx-auto px-6 md:px-12"><div className="section-kicker light">{numberedKicker(settings?.contactKicker, sectionNumbers.contact, 'CONTACTO')}</div><div className="contact-grid"><h2 className="section-title text-3xl md:text-5xl font-normal tracking-tight leading-[1.1]">{contactTitle}</h2><div><p>{contactDescription}</p><a href={`mailto:${contactEmail}`} className="contact-email">{contactEmail} <ArrowRight size={18} /></a><div className="socials">{settings?.contactInstagram && <a href={settings.contactInstagram} target="_blank" rel="noreferrer" aria-label="Instagram"><InstagramIcon /></a>}{settings?.contactLinkedin && <a href={settings.contactLinkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><LinkedinIcon /></a>}</div></div></div></div></section>}
 
-      <WhatsAppFloat url={settings?.contactWhatsapp} />
+      {contactVisible && <WhatsAppFloat url={settings?.contactWhatsapp} />}
       <SiteFooter copyright={settings?.footerCopyright} role={settings?.footerRole} credit={settings?.footerCredit || 'Volver arriba ↑'} href="#inicio" />
     </main>
   )
