@@ -3,6 +3,10 @@
 import { useRouter } from 'next/navigation'
 import { ChangeEvent, FormEvent, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { uploadToMedia } from '@/lib/media-storage'
+import { readSavedServicesJson, removeDroppedServiceImages } from '@/lib/services-storage'
+import { stripKickerNumber } from '@/lib/section-numbering'
+import { ServicesManager } from './services-manager'
 
 type SiteSettings = Record<string, string>
 type GalleryKey = 'heroImagesJson' | 'projectImagesJson' | 'aboutGalleryJson'
@@ -15,11 +19,13 @@ export type CmsSection =
   | 'portada'
   | 'introduccion'
   | 'home-propiedades'
+  | 'home-servicios'
   | 'home-proyectos'
   | 'home-actualidad'
   | 'home-sobre-mi'
   | 'home-contacto'
   | 'page-propiedades'
+  | 'page-servicios'
   | 'page-proyectos'
   | 'page-actualidad'
   | 'page-sobre-mi'
@@ -29,6 +35,7 @@ export const homeSidebarSections: [CmsSection, string][] = [
   ['portada', 'PORTADA'],
   ['introduccion', 'INTRODUCCIÓN'],
   ['home-propiedades', 'PROPIEDADES'],
+  ['home-servicios', 'SERVICIOS'],
   ['home-proyectos', 'PROYECTOS'],
   ['home-actualidad', 'ACTUALIDAD'],
   ['home-sobre-mi', 'SOBRE MÍ'],
@@ -37,6 +44,7 @@ export const homeSidebarSections: [CmsSection, string][] = [
 
 export const pageSidebarSections: [CmsSection, string][] = [
   ['page-propiedades', 'PROPIEDADES'],
+  ['page-servicios', 'SERVICIOS'],
   ['page-proyectos', 'PROYECTOS'],
   ['page-actualidad', 'ACTUALIDAD'],
   ['page-sobre-mi', 'SOBRE MÍ'],
@@ -48,11 +56,13 @@ const sectionLabels: Record<CmsSection, string> = {
   portada: 'Portada',
   introduccion: 'Introducción',
   'home-propiedades': 'Página principal · Propiedades',
+  'home-servicios': 'Página principal · Servicios',
   'home-proyectos': 'Página principal · Proyectos',
   'home-actualidad': 'Página principal · Actualidad',
   'home-sobre-mi': 'Página principal · Sobre mí',
   'home-contacto': 'Página principal · Contacto',
   'page-propiedades': 'Página /propiedades',
+  'page-servicios': 'Página /servicios',
   'page-proyectos': 'Página /proyectos',
   'page-actualidad': 'Página /actualidad',
   'page-sobre-mi': 'Página /sobre-mi',
@@ -60,15 +70,17 @@ const sectionLabels: Record<CmsSection, string> = {
 }
 
 const sectionFields: Record<CmsSection, string[]> = {
-  general: ['showProjects', 'showActuality', 'footerCopyright', 'footerRole'],
+  general: ['showServices', 'showProjects', 'showActuality', 'footerCopyright', 'footerRole'],
   portada: ['logoUrl', 'brandName', 'heroKicker', 'heroTitle', 'heroDescription', 'heroCta', 'heroImagesJson'],
   introduccion: ['introKicker', 'introTitle', 'introLead', 'introCta'],
   'home-propiedades': ['propertiesKicker', 'propertiesTitle', 'propertiesCta', 'showPropertyShortcuts', 'propertiesSaleLabel', 'propertiesRentLabel', 'homePropertiesMode'],
+  'home-servicios': ['servicesKicker', 'servicesTitle', 'servicesDescription', 'servicesCta'],
   'home-proyectos': ['projectsKicker', 'projectsTitle', 'projectsDescription', 'projectsCta', 'homeProjectImageUrl'],
   'home-actualidad': ['journalKicker', 'journalTitle', 'journalCta'],
   'home-sobre-mi': ['aboutKicker', 'aboutTitle', 'aboutLead', 'aboutDescription', 'aboutCta', 'homeAboutImageUrl'],
   'home-contacto': ['contactKicker', 'contactTitle', 'contactDescription', 'contactEmail', 'contactInstagram', 'contactLinkedin'],
   'page-propiedades': ['propertiesPageKicker', 'propertiesPageTitle', 'propertiesPageDescription'],
+  'page-servicios': ['servicesPageKicker', 'servicesPageTitle', 'servicesPageDescription', 'servicesJson'],
   'page-proyectos': ['projectsPageKicker', 'projectsPageTitle', 'projectsPageDescription', 'projectsPageCta', 'projectImagesJson'],
   'page-actualidad': ['journalPageKicker', 'journalPageTitle', 'journalPageDescription', 'journalCoverUrl', 'journalVideoUrl'],
   'page-sobre-mi': ['aboutPageKicker', 'aboutPageTitle', 'aboutPageLead', 'aboutPageDescription', 'aboutImageUrl', 'aboutGalleryJson'],
@@ -136,6 +148,13 @@ const fieldLabels: Record<string, string> = {
   footerAddress: 'Dirección (pie de página)',
   footerLegal: 'Texto legal / leyenda (pie de página)',
   footerCredit: 'Crédito / enlace pie',
+  servicesKicker: 'Kicker',
+  servicesTitle: 'Título',
+  servicesDescription: 'Bajada',
+  servicesCta: 'Enlace "Ver servicios"',
+  servicesPageKicker: 'Kicker',
+  servicesPageTitle: 'Título',
+  servicesPageDescription: 'Bajada',
 }
 
 const urlFields = new Set(['contactInstagram', 'contactLinkedin', 'contactPageInstagram', 'contactPageLinkedin', 'contactWhatsapp'])
@@ -148,38 +167,38 @@ const initialSettings: SiteSettings = {
   heroDescription: 'Una mirada profesional sobre propiedades, proyectos e inversiones en Patagonia Argentina.',
   heroCta: 'Explorar propiedades',
   heroImagesJson: '[]',
-  introKicker: '01 / UNA MIRADA PROPIA',
+  introKicker: 'UNA MIRADA PROPIA',
   introTitle: 'Patagonia, con criterio.',
   introLead: 'Soy Carolina de Orta, Licenciada en Economía y Martillera Pública. Acompaño decisiones inmobiliarias con análisis, conocimiento del territorio y una perspectiva de largo plazo.',
   introCta: 'Conocer más sobre mí',
-  propertiesKicker: '02 / PROPIEDADES',
+  propertiesKicker: 'PROPIEDADES',
   propertiesTitle: 'Espacios para habitar.',
   propertiesCta: 'Ver todas',
   homePropertiesMode: 'destacadas',
   showPropertyShortcuts: 'true',
   propertiesSaleLabel: 'Venta',
   propertiesRentLabel: 'Alquiler',
-  projectsKicker: '03 / PROYECTOS',
+  projectsKicker: 'PROYECTOS',
   projectsTitle: 'Ideas que toman forma.',
   projectsDescription: 'Desarrollos seleccionados y oportunidades para invertir en un territorio con identidad, crecimiento y horizonte.',
   projectsCta: 'Conocer proyectos',
   homeProjectImageUrl: '',
-  journalKicker: '04 / ACTUALIDAD',
+  journalKicker: 'ACTUALIDAD',
   journalTitle: 'Notas sobre el territorio.',
   journalCta: 'Ver actualidad',
-  aboutKicker: '05 / SOBRE MÍ',
+  aboutKicker: 'SOBRE MÍ',
   aboutTitle: 'Una forma de mirar.',
   aboutLead: 'La economía y el real estate se encuentran en una misma pregunta: ¿qué hace que un lugar tenga valor?',
   aboutDescription: 'Mi trabajo parte de escuchar, observar y traducir información compleja en decisiones claras. Con San Martín de los Andes y la Patagonia como territorio de estudio y pertenencia.',
   aboutCta: 'Hablemos',
   homeAboutImageUrl: '',
-  contactKicker: '06 / CONTACTO',
+  contactKicker: 'CONTACTO',
   contactTitle: 'Hagamos lugar a una conversación.',
   contactDescription: 'Si estás pensando en comprar, vender o invertir en Patagonia, escribime.',
   contactEmail: 'hola@carolinadeorta.com',
   contactInstagram: '',
   contactLinkedin: '',
-  propertiesPageKicker: '02 / PROPIEDADES',
+  propertiesPageKicker: 'PROPIEDADES',
   propertiesPageTitle: 'ESPACIOS PARA HABITAR',
   propertiesPageDescription: 'Propiedades seleccionadas en Patagonia.',
   projectsPageKicker: 'PROYECTOS · OPORTUNIDADES',
@@ -214,6 +233,15 @@ const initialSettings: SiteSettings = {
   footerCredit: 'Volver arriba ↑',
   showProjects: 'false',
   showActuality: 'false',
+  showServices: 'true',
+  servicesKicker: 'SERVICIOS',
+  servicesTitle: 'Acompañamiento profesional.',
+  servicesDescription: 'Asesoramiento inmobiliario y económico para compradores, vendedores e inversores en Patagonia.',
+  servicesCta: 'Explorar servicios',
+  servicesPageKicker: 'SERVICIOS · ASESORAMIENTO',
+  servicesPageTitle: 'Acompañamiento profesional.',
+  servicesPageDescription: 'Acompaño decisiones de compra, venta e inversión con análisis económico y conocimiento del territorio.',
+  servicesJson: '[]',
 }
 
 function parseImageList(value: string | undefined): string[] {
@@ -237,20 +265,6 @@ function definedSettings(values: Record<string, string | undefined> | undefined)
 
 function isLongText(field: string) {
   return field.endsWith('Description') || field.endsWith('Lead')
-}
-
-async function uploadToMedia(file: File, folder: string) {
-  const extension = file.name.split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '') || 'bin'
-  const path = `cms/${folder}/${crypto.randomUUID()}.${extension}`
-  const supabase = createClient()
-  const { data, error } = await supabase.storage.from('Media').upload(path, file, {
-    cacheControl: '3600',
-    contentType: file.type || 'application/octet-stream',
-    upsert: false,
-  })
-  if (error) throw error
-  if (!data?.path) throw new Error('Supabase Storage no devolvió el path del archivo subido.')
-  return supabase.storage.from('Media').getPublicUrl(data.path).data.publicUrl
 }
 
 async function upsertSetting(key: string, value: string) {
@@ -359,14 +373,19 @@ export default function SiteSettingsForm({ initialValues, section }: { initialVa
       return
     }
 
+    const previousServicesJson = section === 'page-servicios' ? await readSavedServicesJson() : '[]'
     try {
       for (const key of sectionFields[section]) {
-        await upsertSetting(key, values[key] ?? '')
+        await upsertSetting(key, key.endsWith('Kicker') ? stripKickerNumber(values[key] ?? '') : values[key] ?? '')
       }
     } catch (error) {
       console.error('site_settings save error:', error)
       setMessage(`Error site_settings: ${errorMessage(error)}`)
       return
+    }
+
+    if (section === 'page-servicios') {
+      await removeDroppedServiceImages(previousServicesJson, values.servicesJson ?? '[]').catch((error) => console.error('[v0] Services image cleanup error:', error))
     }
 
     setSettings(values)
@@ -439,6 +458,10 @@ export default function SiteSettingsForm({ initialValues, section }: { initialVa
         {section === 'general' && (
           <>
           <div className="admin-visibility-options">
+            <label className="admin-visibility-option">
+              <span><strong>Servicios</strong><small className="admin-help">Muestra la sección en la página principal, el enlace de navegación y la página /servicios. Si está apagada, /servicios no es accesible.</small></span>
+              <input type="checkbox" checked={valueOf('showServices') === 'true'} onChange={(event) => update('showServices', String(event.target.checked))} />
+            </label>
             <label className="admin-visibility-option">
               <span><strong>Proyectos</strong><small className="admin-help">Muestra la sección en la página principal, el enlace de navegación y la página /proyectos. Si está apagada, /proyectos no es accesible.</small></span>
               <input type="checkbox" checked={valueOf('showProjects') === 'true'} onChange={(event) => update('showProjects', String(event.target.checked))} />
@@ -546,6 +569,8 @@ export default function SiteSettingsForm({ initialValues, section }: { initialVa
             )}
           </label>
         ))}
+
+        {section === 'page-servicios' && <ServicesManager value={valueOf('servicesJson')} onChange={(next) => update('servicesJson', next)} />}
 
         <div className="form-actions">
           <button className="admin-button" type="submit">Guardar {sectionLabels[section]}</button>

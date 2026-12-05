@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import { WhatsAppFloat } from './whatsapp-float'
 import { SiteHeader } from './site-header'
+import { getSectionNumbers, numberedKicker } from '@/lib/section-numbering'
 import { SiteFooter } from './site-footer'
 
 type Property = {
@@ -45,7 +46,7 @@ function displayArea(value: string | number | null | undefined) {
   return /m²|m2/i.test(text) ? text : `${text} m²`
 }
 
-export function PropertiesPage({ properties, images, filterOptions, initialOperation = '', whatsappUrl, kicker, title, description, logoUrl, brandName, menuProperties, menuProjects, menuJournal, menuAbout, menuContact, projectsVisible, actualityVisible, footerCopyright, footerRole, dataUnavailable = false }: { properties: Property[]; images: PropertyImage[]; filterOptions?: { operations: string[]; types: string[]; zones: string[] }; initialOperation?: string; whatsappUrl?: string; kicker?: string; title?: string; description?: string; logoUrl?: string; brandName?: string; menuProperties?: string; menuProjects?: string; menuJournal?: string; menuAbout?: string; menuContact?: string; projectsVisible?: boolean; actualityVisible?: boolean; footerCopyright?: string; footerRole?: string; dataUnavailable?: boolean }) {
+export function PropertiesPage({ properties, images, filterOptions, initialOperation = '', whatsappUrl, kicker, title, description, logoUrl, brandName, menuProperties, menuProjects, menuJournal, menuAbout, menuContact, projectsVisible, actualityVisible, servicesVisible = false, servicesLabel, footerCopyright, footerRole, dataUnavailable = false }: { properties: Property[]; images: PropertyImage[]; filterOptions?: { operations: string[]; types: string[]; zones: string[] }; initialOperation?: string; whatsappUrl?: string; kicker?: string; title?: string; description?: string; logoUrl?: string; brandName?: string; menuProperties?: string; menuProjects?: string; menuJournal?: string; menuAbout?: string; menuContact?: string; projectsVisible?: boolean; actualityVisible?: boolean; servicesVisible?: boolean; servicesLabel?: string; footerCopyright?: string; footerRole?: string; dataUnavailable?: boolean }) {
   const [operation, setOperation] = useState(initialOperation)
   const [type, setType] = useState('')
   const [zone, setZone] = useState('')
@@ -65,8 +66,8 @@ export function PropertiesPage({ properties, images, filterOptions, initialOpera
 
   return (
     <main className="site-shell properties-page">
-      <SiteHeader brandName={brandName} logoUrl={logoUrl} propertiesLabel={menuProperties} projectsLabel={menuProjects} actualityLabel={menuJournal} aboutLabel={menuAbout} contactLabel={menuContact} projectsVisible={projectsVisible} actualityVisible={actualityVisible} />
-      <section className="properties-page-intro section-pad"><div className="section-kicker">{kicker || '02 / PROPIEDADES'}</div><h1>{title || 'ESPACIOS PARA HABITAR'}</h1><p>{description || 'Propiedades seleccionadas en Patagonia.'}</p></section>
+      <SiteHeader brandName={brandName} logoUrl={logoUrl} propertiesLabel={menuProperties} projectsLabel={menuProjects} actualityLabel={menuJournal} aboutLabel={menuAbout} contactLabel={menuContact} projectsVisible={projectsVisible} actualityVisible={actualityVisible} servicesLabel={servicesLabel} servicesVisible={servicesVisible} />
+      <section className="properties-page-intro section-pad"><div className="section-kicker">{numberedKicker(kicker, getSectionNumbers({ servicios: servicesVisible, proyectos: projectsVisible === true, actualidad: actualityVisible === true }).propiedades, 'PROPIEDADES')}</div><h1>{title || 'ESPACIOS PARA HABITAR'}</h1><p>{description || 'Propiedades seleccionadas en Patagonia.'}</p></section>
       <section className="property-filters section-pad" aria-label="Filtrar propiedades"><label>Operación<select value={operation} onChange={(event) => setOperation(event.target.value)}><option value="">Todas</option>{operations.map((item) => <option key={item}>{item}</option>)}</select></label><label>Tipo<select value={type} onChange={(event) => setType(event.target.value)}><option value="">Todos</option>{types.map((item) => <option key={item}>{item}</option>)}</select></label><label>Zona<select value={zone} onChange={(event) => setZone(event.target.value)}><option value="">Todas</option>{zones.map((item) => <option key={item}>{item}</option>)}</select></label><label>Precio mínimo<input inputMode="decimal" value={minPrice} onChange={(event) => setMinPrice(event.target.value)} /></label><label>Precio máximo<input inputMode="decimal" value={maxPrice} onChange={(event) => setMaxPrice(event.target.value)} /></label></section>
       <section className="properties-long-list section-pad gray-section" aria-label="Propiedades publicadas">
         {visibleProperties.map((property, index) => {

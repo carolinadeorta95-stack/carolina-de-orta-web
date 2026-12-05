@@ -8,6 +8,8 @@ import { SiteHeader } from './site-header'
 import { SiteFooter } from './site-footer'
 import { InstagramIcon, LinkedinIcon } from './social-icons'
 import { useEffect, useState } from 'react'
+import { getSectionNumbers, numberedKicker, visibilityFromSettings } from '@/lib/section-numbering'
+import { parseServices } from '@/lib/services'
 
 type Property = {
   id?: string
@@ -69,11 +71,6 @@ function displayHomePrice(value: string | number | null | undefined) {
   return !text || text.toLowerCase().includes('nan') || text.toLowerCase().includes('undefined') ? 'Consultar precio' : text
 }
 
-function numberedKicker(customValue: string | undefined, number: number, defaultLabel: string) {
-  const label = customValue?.replace(/^\s*\d+\s*\/\s*/, '').trim() || defaultLabel
-  return `${String(number).padStart(2, '0')} / ${label}`
-}
-
 export function SiteHome({ properties, news, settings }: { properties: Property[]; news?: NewsItem[]; settings?: SiteSettings }) {
   const heroGallery = (() => { try { return JSON.parse(settings?.heroImagesJson || '[]') as string[] } catch { return [] } })()
   const heroImages = heroGallery.length ? heroGallery : [settings?.heroImageUrl || 'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=2200&q=90']
@@ -106,8 +103,13 @@ export function SiteHome({ properties, news, settings }: { properties: Property[
   const propertyShortcutsVisible = settings?.showPropertyShortcuts !== 'false'
   const saleShortcutLabel = settings?.propertiesSaleLabel || 'Venta'
   const rentShortcutLabel = settings?.propertiesRentLabel || 'Alquiler'
-  const visibleSections = ['intro', 'properties', ...(projectsVisible ? ['projects'] : []), ...(actualityVisible ? ['journal'] : []), 'about', 'contact']
-  const sectionNumbers = Object.fromEntries(visibleSections.map((section, index) => [section, index + 1])) as Record<string, number>
+  const servicesVisible = settings?.showServices !== 'false'
+  const pageNumbers = getSectionNumbers(visibilityFromSettings(settings ?? {}))
+  const sectionNumbers = { intro: pageNumbers.intro, properties: pageNumbers.propiedades, services: pageNumbers.servicios, projects: pageNumbers.proyectos, journal: pageNumbers.actualidad, about: pageNumbers['sobre-mi'], contact: pageNumbers.contacto }
+  const homeServices = parseServices(settings?.servicesJson).filter((service) => service.featured && service.title).slice(0, 3)
+  const servicesTitle = settings?.servicesTitle || 'Acompañamiento profesional.'
+  const servicesDescription = settings?.servicesDescription || 'Asesoramiento inmobiliario y económico para compradores, vendedores e inversores en Patagonia.'
+  const servicesCta = settings?.servicesCta || 'Explorar servicios'
   const displayProperties: DisplayProperty[] = selectedProperties.length > 0
     ? selectedProperties.map((property, index) => {
         const fallback = fallbackProperties[index % fallbackProperties.length]
@@ -125,7 +127,7 @@ export function SiteHome({ properties, news, settings }: { properties: Property[
     : fallbackProperties
   return (
       <main className="site-shell home-page">
-      <SiteHeader homePage brandName={brandName} logoUrl={settings?.logoUrl} propertiesLabel={settings?.menuProperties} aboutLabel={settings?.menuAbout} contactLabel={settings?.menuContact} projectsLabel={settings?.menuProjects} actualityLabel={settings?.menuJournal} projectsVisible={projectsVisible} actualityVisible={actualityVisible} />
+      <SiteHeader homePage brandName={brandName} logoUrl={settings?.logoUrl} propertiesLabel={settings?.menuProperties} aboutLabel={settings?.menuAbout} contactLabel={settings?.menuContact} projectsLabel={settings?.menuProjects} actualityLabel={settings?.menuJournal} projectsVisible={projectsVisible} actualityVisible={actualityVisible} servicesLabel={settings?.menuServices} servicesVisible={servicesVisible} />
 
       <section id="inicio" className="hero-section">
         <div className="hero-image"><Image src={heroImage} alt="Paisaje patagónico de montaña y lago" fill priority sizes="100vw" /></div>
@@ -137,6 +139,8 @@ export function SiteHome({ properties, news, settings }: { properties: Property[
       <section id="intro" className="intro-section section-pad"><div className="home-container max-w-6xl mx-auto px-6 md:px-12"><div className="section-kicker">{numberedKicker(settings?.introKicker, sectionNumbers.intro, 'UNA MIRADA PROPIA')}</div><div className="intro-grid"><h2 className="section-title text-3xl md:text-5xl font-normal tracking-tight leading-[1.1]">{introTitle}</h2><div><p className="lead">{introLead}</p><Link href="/sobre-mi" className="text-link">{settings?.introCta || 'Conocer más sobre mí'} <ArrowRight size={16} /></Link></div></div></div></section>
 
       <section id="propiedades" className="properties-section section-pad gray-section"><div className="home-container max-w-6xl mx-auto px-6 md:px-12"><div className="section-heading"><div><div className="section-kicker">{numberedKicker(settings?.propertiesKicker, sectionNumbers.properties, 'PROPIEDADES')}</div><h2 className="section-title text-3xl md:text-5xl font-normal tracking-tight leading-[1.1]">{propertiesTitle}</h2></div><div className="property-actions"><a className="text-link" href="/propiedades">{settings?.propertiesCta || 'Ver todas'} <ArrowRight size={16} /></a>{propertyShortcutsVisible && <nav className="property-shortcuts" aria-label="Filtrar por operación"><a href="/propiedades?operacion=Venta">{saleShortcutLabel}</a><span aria-hidden="true">|</span><a href="/propiedades?operacion=Alquiler">{rentShortcutLabel}</a></nav>}</div></div><div className="property-grid">{displayProperties.map((property, index) => { const price = displayHomePrice(property.price); const area = typeof property.area === 'number' ? `${property.area} m²` : property.area; return <Link href={property.id ? `/propiedades/${property.id}` : '/propiedades'} className={index === 0 ? 'property-card featured' : 'property-card'} key={property.id || property.title}><div className="property-image"><Image src={property.image} alt={property.title} fill sizes="(max-width: 700px) 100vw, 33vw" /><span className="image-number">0{index + 1}</span></div><div className="property-meta"><p className="eyebrow">{property.type}<span aria-hidden="true"> · </span>{property.operation}</p><h3>{property.title}</h3><p>{property.location}</p><div className="property-bottom"><span>{price}</span><span>{area}</span></div></div></Link> })}</div></div></section>
+
+      {servicesVisible && <section id="servicios" className="services-section section-pad"><div className="home-container max-w-6xl mx-auto px-6 md:px-12"><div className="section-heading"><div><div className="section-kicker">{numberedKicker(settings?.servicesKicker, sectionNumbers.services, 'SERVICIOS')}</div><h2 className="section-title text-3xl md:text-5xl font-normal tracking-tight leading-[1.1]">{servicesTitle}</h2><p className="lead">{servicesDescription}</p></div><Link className="text-link" href="/servicios">{servicesCta} <ArrowRight size={16} /></Link></div>{homeServices.length > 0 && <div className="grid gap-8 md:grid-cols-3">{homeServices.map((service) => <article className="flex flex-col gap-4" key={service.id}><div className="relative aspect-[4/3] overflow-hidden bg-neutral-200">{service.image && <Image src={service.image} alt={service.title} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover" />}</div><h3 className="text-xl font-normal">{service.title}</h3><p className="line-clamp-3 leading-relaxed text-neutral-600">{service.description}</p></article>)}</div>}</div></section>}
 
       {projectsVisible && <section id="proyectos" className="projects-section section-pad"><div className="projects-layout home-container max-w-6xl mx-auto px-6 md:px-12"><div className="projects-copy"><div className="section-kicker light">{numberedKicker(settings?.projectsKicker, sectionNumbers.projects, 'PROYECTOS')}</div><h2 className="section-title text-3xl md:text-5xl font-normal tracking-tight leading-[1.1]">{projectsTitle}</h2><p>{projectsDescription}</p><Link className="text-link light-link" href="/proyectos">{settings?.projectsCta || 'Conocer proyectos'} <ArrowRight size={16} /></Link></div><div className="project-visual"><Image src={projectImage} alt="Arquitectura contemporánea integrada al paisaje" fill sizes="(max-width: 800px) 100vw, 50vw" /><div className="project-tag">01 <span>·</span> DESARROLLO</div></div></div></section>}
 

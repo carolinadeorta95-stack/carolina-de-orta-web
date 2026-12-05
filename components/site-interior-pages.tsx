@@ -2,6 +2,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { SiteHeader } from '@/components/site-header'
+import { numberedKicker, sectionNumberFor } from '@/lib/section-numbering'
+import { parseServices } from '@/lib/services'
 import { SiteFooter } from '@/components/site-footer'
 import { ContactInquiryForm } from '@/components/contact-inquiry-form'
 
@@ -26,7 +28,7 @@ function parseImageList(value: string | undefined): string[] {
 }
 
 function PageFrame({ children, settings }: { children: React.ReactNode; settings: Settings }) {
-  return <main className="site-shell editorial-page"><SiteHeader brandName={settings.brandName} logoUrl={settings.logoUrl} propertiesLabel={settings.menuProperties} aboutLabel={settings.menuAbout} contactLabel={settings.menuContact} projectsLabel={settings.menuProjects} actualityLabel={settings.menuJournal} projectsVisible={settings.showProjects === 'true'} actualityVisible={settings.showActuality === 'true'} /><div className="home-container max-w-6xl mx-auto px-6 md:px-12 editorial-page-content">{children}</div><SiteFooter copyright={settings.footerCopyright} role={settings.footerRole} href="/" /></main>
+  return <main className="site-shell editorial-page"><SiteHeader brandName={settings.brandName} logoUrl={settings.logoUrl} propertiesLabel={settings.menuProperties} aboutLabel={settings.menuAbout} contactLabel={settings.menuContact} projectsLabel={settings.menuProjects} actualityLabel={settings.menuJournal} projectsVisible={settings.showProjects === 'true'} actualityVisible={settings.showActuality === 'true'} servicesLabel={settings.menuServices} servicesVisible={settings.showServices !== 'false'} /><div className="home-container max-w-6xl mx-auto px-6 md:px-12 editorial-page-content">{children}</div><SiteFooter copyright={settings.footerCopyright} role={settings.footerRole} href="/" /></main>
 }
 
 export function AboutPage({ settings }: { settings: Settings }) {
@@ -35,7 +37,7 @@ export function AboutPage({ settings }: { settings: Settings }) {
   const images = [primaryImage, ...gallery].filter(Boolean)
   return <PageFrame settings={settings}>
     <section className="editorial-page-intro">
-      <p className="section-kicker">{settings.aboutPageKicker || 'SOBRE MÍ · PATAGONIA'}</p>
+      <p className="section-kicker">{numberedKicker(settings.aboutPageKicker, sectionNumberFor(settings, 'sobre-mi'), 'SOBRE MÍ · PATAGONIA')}</p>
       <h1 className="section-title">{settings.aboutPageTitle || 'Una mirada profesional sobre el territorio.'}</h1>
       <p className="lead">{settings.aboutPageLead || 'Licenciada en Economía y Martillera Pública. Acompaño decisiones inmobiliarias en San Martín de los Andes y la Patagonia.'}</p>
     </section>
@@ -54,7 +56,7 @@ export function ContactPage({ settings }: { settings: Settings }) {
   const linkedin = settings.contactPageLinkedin || ''
   return <PageFrame settings={settings}>
     <section className="editorial-page-intro editorial-contact-intro">
-      <p className="section-kicker">{settings.contactPageKicker || 'CONTACTO · SAN MARTÍN DE LOS ANDES'}</p>
+      <p className="section-kicker">{numberedKicker(settings.contactPageKicker, sectionNumberFor(settings, 'contacto'), 'CONTACTO · SAN MARTÍN DE LOS ANDES')}</p>
       <h1 className="section-title">{settings.contactPageTitle || 'Hagamos lugar a una conversación.'}</h1>
       <p className="lead">{settings.contactPageDescription || 'Para consultas sobre propiedades, ventas e inversiones en Patagonia, escribime.'}</p>
     </section>
@@ -78,7 +80,7 @@ export function ProjectsPage({ settings }: { settings: Settings }) {
   const image = images[0]
   return <PageFrame settings={settings}>
     <section className="editorial-page-intro">
-      <p className="section-kicker">{settings.projectsPageKicker || 'PROYECTOS · OPORTUNIDADES'}</p>
+      <p className="section-kicker">{numberedKicker(settings.projectsPageKicker, sectionNumberFor(settings, 'proyectos'), 'PROYECTOS · OPORTUNIDADES')}</p>
       <h1 className="section-title">{settings.projectsPageTitle || 'Ideas que toman forma.'}</h1>
       <p className="lead">{settings.projectsPageDescription || 'Desarrollos seleccionados y oportunidades para invertir en un territorio con identidad, crecimiento y horizonte.'}</p>
     </section>
@@ -88,10 +90,22 @@ export function ProjectsPage({ settings }: { settings: Settings }) {
   </PageFrame>
 }
 
+export function ServicesPage({ settings }: { settings: Settings }) {
+  const services = parseServices(settings.servicesJson)
+  return <PageFrame settings={settings}>
+    <section className="editorial-page-intro">
+      <p className="section-kicker">{numberedKicker(settings.servicesPageKicker, sectionNumberFor(settings, 'servicios'), 'SERVICIOS · ASESORAMIENTO')}</p>
+      <h1 className="section-title">{settings.servicesPageTitle || 'Acompañamiento profesional.'}</h1>
+      <p className="lead">{settings.servicesPageDescription || 'Acompaño decisiones de compra, venta e inversión con análisis económico y conocimiento del territorio.'}</p>
+    </section>
+    {services.length ? <section className="grid gap-x-8 gap-y-14 md:grid-cols-2 lg:grid-cols-3" aria-label="Listado de servicios">{services.map((service) => <article className="flex flex-col gap-4" key={service.id}><div className="relative aspect-[4/3] overflow-hidden bg-neutral-200">{service.image && <Image src={service.image} alt={service.title} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover" />}</div><h2 className="text-xl font-normal">{service.title}</h2><p className="leading-relaxed text-neutral-600">{service.description}</p><Link className="text-link" href="/contacto">CONSULTAR <ArrowRight size={16} /></Link></article>)}</section> : <p className="editorial-empty">Próximamente, nuevos servicios.</p>}
+  </PageFrame>
+}
+
 export function ActualityPage({ settings, news }: { settings: Settings; news: NewsItem[] }) {
   return <PageFrame settings={settings}>
     <section className="editorial-page-intro">
-      <p className="section-kicker">{settings.journalPageKicker || 'ACTUALIDAD · MERCADO · TERRITORIO'}</p>
+      <p className="section-kicker">{numberedKicker(settings.journalPageKicker, sectionNumberFor(settings, 'actualidad'), 'ACTUALIDAD · MERCADO · TERRITORIO')}</p>
       <h1 className="section-title">{settings.journalPageTitle || 'Notas sobre el territorio.'}</h1>
       <p className="lead">{settings.journalPageDescription || 'Análisis y novedades sobre el mercado inmobiliario y la vida en Patagonia.'}</p>
     </section>

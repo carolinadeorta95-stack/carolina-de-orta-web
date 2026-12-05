@@ -16,6 +16,8 @@ type SiteHeaderProps = {
   actualityLabel?: string
   projectsVisible?: boolean
   actualityVisible?: boolean
+  servicesLabel?: string
+  servicesVisible?: boolean
 }
 
 export function SiteHeader({
@@ -29,11 +31,14 @@ export function SiteHeader({
   actualityLabel = 'Actualidad',
   projectsVisible = false,
   actualityVisible = false,
+  servicesLabel = 'Servicios',
+  servicesVisible = false,
 }: SiteHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const navigationItems = [
     ...(!homePage ? [{ label: 'Inicio', href: '/' }] : []),
     { label: propertiesLabel, href: '/propiedades' },
+    ...(servicesVisible ? [{ label: servicesLabel, href: '/servicios' }] : []),
     ...(projectsVisible ? [{ label: projectsLabel, href: '/proyectos' }] : []),
     ...(actualityVisible ? [{ label: actualityLabel, href: '/actualidad' }] : []),
     { label: aboutLabel, href: '/sobre-mi' },
