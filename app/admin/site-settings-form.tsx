@@ -404,7 +404,10 @@ export default function SiteSettingsForm({ initialValues, section }: { initialVa
       await removeDroppedServiceImages(previousServicesJson, values.servicesJson ?? '[]').catch((error) => console.error('[v0] Services image cleanup error:', error))
     }
 
-    setSettings(values)
+    const savedKickers = Object.fromEntries(
+      sectionFields[section].filter((key) => key.endsWith('Kicker')).map((key) => [key, stripKickerNumber(values[key] ?? '')]),
+    )
+    setSettings({ ...values, ...savedKickers })
     setLogoFile(null)
     setLogoPreview(values.logoUrl || '')
     setPendingFile(null)
@@ -583,7 +586,7 @@ export default function SiteSettingsForm({ initialValues, section }: { initialVa
                 onChange={(event) => update(field, event.target.value)}
               />
             )}
-            {kickerSectionKeys[field] && (
+            {kickerSectionKeys[field] && sectionNumbers[kickerSectionKeys[field]] !== undefined && (
               <small className="admin-help">
                 Vista previa: {numberedKicker(valueOf(field), sectionNumbers[kickerSectionKeys[field]], initialSettings[field] ?? '')}
               </small>
