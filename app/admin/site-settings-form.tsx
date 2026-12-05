@@ -5,7 +5,7 @@ import { ChangeEvent, FormEvent, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { uploadToMedia } from '@/lib/media-storage'
 import { readSavedServicesJson, removeDroppedServiceImages } from '@/lib/services-storage'
-import { stripKickerNumber } from '@/lib/section-numbering'
+import { getSectionNumbers, numberedKicker, SectionKey, stripKickerNumber, visibilityFromSettings } from '@/lib/section-numbering'
 import { ServicesManager } from './services-manager'
 
 type SiteSettings = Record<string, string>
@@ -285,6 +285,22 @@ export default function SiteSettingsForm({ initialValues, section }: { initialVa
   const [pendingFile, setPendingFile] = useState<{ key: PendingFileKey; file: File } | null>(null)
   const [pendingGallery, setPendingGallery] = useState<{ key: PendingGalleryKey; files: File[] } | null>(null)
   const [message, setMessage] = useState('')
+  const sectionNumbers = getSectionNumbers(visibilityFromSettings(settings))
+  const kickerSectionKeys: Partial<Record<string, SectionKey>> = {
+    introKicker: 'intro',
+    propertiesKicker: 'propiedades',
+    propertiesPageKicker: 'propiedades',
+    servicesKicker: 'servicios',
+    servicesPageKicker: 'servicios',
+    projectsKicker: 'proyectos',
+    projectsPageKicker: 'proyectos',
+    journalKicker: 'actualidad',
+    journalPageKicker: 'actualidad',
+    aboutKicker: 'sobre-mi',
+    aboutPageKicker: 'sobre-mi',
+    contactKicker: 'contacto',
+    contactPageKicker: 'contacto',
+  }
 
   const activeFields = sectionFields[section]
   const textFields = activeFields.filter((field) => field in fieldLabels)
@@ -566,6 +582,11 @@ export default function SiteSettingsForm({ initialValues, section }: { initialVa
                 value={valueOf(field)}
                 onChange={(event) => update(field, event.target.value)}
               />
+            )}
+            {kickerSectionKeys[field] && (
+              <small className="admin-help">
+                Vista previa: {numberedKicker(valueOf(field), sectionNumbers[kickerSectionKeys[field]], initialSettings[field] ?? '')}
+              </small>
             )}
           </label>
         ))}
