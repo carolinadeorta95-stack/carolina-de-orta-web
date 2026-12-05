@@ -60,7 +60,7 @@ const sectionLabels: Record<CmsSection, string> = {
 }
 
 const sectionFields: Record<CmsSection, string[]> = {
-  general: ['showProjects', 'showActuality'],
+  general: ['showProjects', 'showActuality', 'footerCopyright', 'footerRole'],
   portada: ['logoUrl', 'brandName', 'heroKicker', 'heroTitle', 'heroDescription', 'heroCta', 'heroImagesJson'],
   introduccion: ['introKicker', 'introTitle', 'introLead', 'introCta'],
   'home-propiedades': ['propertiesKicker', 'propertiesTitle', 'propertiesCta', 'showPropertyShortcuts', 'propertiesSaleLabel', 'propertiesRentLabel', 'homePropertiesMode'],
@@ -72,7 +72,7 @@ const sectionFields: Record<CmsSection, string[]> = {
   'page-proyectos': ['projectsPageKicker', 'projectsPageTitle', 'projectsPageDescription', 'projectsPageCta', 'projectImagesJson'],
   'page-actualidad': ['journalPageKicker', 'journalPageTitle', 'journalPageDescription', 'journalCoverUrl', 'journalVideoUrl'],
   'page-sobre-mi': ['aboutPageKicker', 'aboutPageTitle', 'aboutPageLead', 'aboutPageDescription', 'aboutImageUrl', 'aboutGalleryJson'],
-  'page-contacto': ['contactPageKicker', 'contactPageTitle', 'contactPageDescription', 'contactPageEmail', 'contactPageInstagram', 'contactPageLinkedin', 'contactWhatsapp', 'contactPhone', 'professionalLicense', 'footerRole', 'footerBrand', 'footerAddress', 'footerLegal', 'footerCredit'],
+  'page-contacto': ['contactPageKicker', 'contactPageTitle', 'contactPageDescription', 'contactPageEmail', 'contactPageInstagram', 'contactPageLinkedin', 'contactWhatsapp', 'contactPhone', 'professionalLicense', 'footerAddress', 'footerLegal', 'footerCredit'],
 }
 
 const fieldLabels: Record<string, string> = {
@@ -131,8 +131,8 @@ const fieldLabels: Record<string, string> = {
   contactWhatsapp: 'WhatsApp (URL) · botón flotante y página Contacto',
   contactPhone: 'Teléfono',
   professionalLicense: 'Matrícula / datos profesionales',
-  footerRole: 'Rol / credenciales (pie de página)',
-  footerBrand: 'Nombre del estudio (pie de página)',
+  footerCopyright: 'Texto izquierdo (pie de página)',
+  footerRole: 'Texto central / profesional (pie de página y Sobre mí)',
   footerAddress: 'Dirección (pie de página)',
   footerLegal: 'Texto legal / leyenda (pie de página)',
   footerCredit: 'Crédito / enlace pie',
@@ -207,8 +207,8 @@ const initialSettings: SiteSettings = {
   contactWhatsapp: '',
   contactPhone: '',
   professionalLicense: 'MAT. 155',
+  footerCopyright: '© 2026 CAROLINA DE ORTA',
   footerRole: 'LIC. EN ECONOMÍA · MARTILLERA PÚBLICA',
-  footerBrand: 'CAROLINA DE ORTA',
   footerAddress: '',
   footerLegal: '',
   footerCredit: 'Volver arriba ↑',
@@ -437,6 +437,7 @@ export default function SiteSettingsForm({ initialValues, section }: { initialVa
       </div>
       <form className="property-form" onSubmit={save}>
         {section === 'general' && (
+          <>
           <div className="admin-visibility-options">
             <label className="admin-visibility-option">
               <span><strong>Proyectos</strong><small className="admin-help">Muestra la sección en la página principal, el enlace de navegación y la página /proyectos. Si está apagada, /proyectos no es accesible.</small></span>
@@ -447,6 +448,11 @@ export default function SiteSettingsForm({ initialValues, section }: { initialVa
               <input type="checkbox" checked={valueOf('showActuality') === 'true'} onChange={(event) => update('showActuality', String(event.target.checked))} />
             </label>
           </div>
+          <div className="admin-subsection">
+            <h3>Pie de página (Footer)</h3>
+            <p className="admin-help">Se muestra en todas las páginas del sitio. El enlace &quot;Volver arriba&quot; no cambia.</p>
+          </div>
+          </>
         )}
 
         {section === 'portada' && (

@@ -147,7 +147,7 @@ export function SiteHome({ properties, news, settings }: { properties: Property[
       <section id="contacto" className="contact-section section-pad"><div className="home-container max-w-6xl mx-auto px-6 md:px-12"><div className="section-kicker light">{numberedKicker(settings?.contactKicker, sectionNumbers.contact, 'CONTACTO')}</div><div className="contact-grid"><h2 className="section-title text-3xl md:text-5xl font-normal tracking-tight leading-[1.1]">{contactTitle}</h2><div><p>{contactDescription}</p><a href={`mailto:${contactEmail}`} className="contact-email">{contactEmail} <ArrowRight size={18} /></a><div className="socials">{settings?.contactInstagram && <a href={settings.contactInstagram} target="_blank" rel="noreferrer" aria-label="Instagram"><InstagramIcon /></a>}{settings?.contactLinkedin && <a href={settings.contactLinkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><LinkedinIcon /></a>}</div></div></div></div></section>
 
       <WhatsAppFloat url={settings?.contactWhatsapp} />
-      <SiteFooter brand={settings?.footerBrand} role={settings?.footerRole} credit={settings?.footerCredit || 'Volver arriba ↑'} href="#inicio" />
+      <SiteFooter copyright={settings?.footerCopyright} role={settings?.footerRole} credit={settings?.footerCredit || 'Volver arriba ↑'} href="#inicio" />
     </main>
   )
 }

@@ -45,7 +45,7 @@ function displayArea(value: string | number | null | undefined) {
   return /m²|m2/i.test(text) ? text : `${text} m²`
 }
 
-export function PropertiesPage({ properties, images, filterOptions, initialOperation = '', whatsappUrl, kicker, title, description, logoUrl, brandName, menuProperties, menuProjects, menuJournal, menuAbout, menuContact, projectsVisible, actualityVisible, dataUnavailable = false }: { properties: Property[]; images: PropertyImage[]; filterOptions?: { operations: string[]; types: string[]; zones: string[] }; initialOperation?: string; whatsappUrl?: string; kicker?: string; title?: string; description?: string; logoUrl?: string; brandName?: string; menuProperties?: string; menuProjects?: string; menuJournal?: string; menuAbout?: string; menuContact?: string; projectsVisible?: boolean; actualityVisible?: boolean; dataUnavailable?: boolean }) {
+export function PropertiesPage({ properties, images, filterOptions, initialOperation = '', whatsappUrl, kicker, title, description, logoUrl, brandName, menuProperties, menuProjects, menuJournal, menuAbout, menuContact, projectsVisible, actualityVisible, footerCopyright, footerRole, dataUnavailable = false }: { properties: Property[]; images: PropertyImage[]; filterOptions?: { operations: string[]; types: string[]; zones: string[] }; initialOperation?: string; whatsappUrl?: string; kicker?: string; title?: string; description?: string; logoUrl?: string; brandName?: string; menuProperties?: string; menuProjects?: string; menuJournal?: string; menuAbout?: string; menuContact?: string; projectsVisible?: boolean; actualityVisible?: boolean; footerCopyright?: string; footerRole?: string; dataUnavailable?: boolean }) {
   const [operation, setOperation] = useState(initialOperation)
   const [type, setType] = useState('')
   const [zone, setZone] = useState('')
@@ -82,7 +82,7 @@ export function PropertiesPage({ properties, images, filterOptions, initialOpera
         {!visibleProperties.length && <p className="properties-empty" role="status">{dataUnavailable ? 'No se pudo conectar con el catálogo de propiedades en este momento.' : 'No hay propiedades que coincidan con los filtros.'}</p>}
       </section>
       <WhatsAppFloat url={whatsappUrl} />
-      <SiteFooter />
+      <SiteFooter copyright={footerCopyright} role={footerRole} />
     </main>
   )
 }
