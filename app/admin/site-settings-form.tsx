@@ -263,6 +263,12 @@ function definedSettings(values: Record<string, string | undefined> | undefined)
   return Object.fromEntries(Object.entries(values ?? {}).filter((entry): entry is [string, string] => typeof entry[1] === 'string'))
 }
 
+function withCleanKickers(values: SiteSettings): SiteSettings {
+  return Object.fromEntries(
+    Object.entries(values).map(([key, value]) => [key, key.endsWith('Kicker') ? stripKickerNumber(value) : value]),
+  )
+}
+
 function isLongText(field: string) {
   return field.endsWith('Description') || field.endsWith('Lead')
 }
@@ -279,7 +285,7 @@ async function upsertSetting(key: string, value: string) {
 
 export default function SiteSettingsForm({ initialValues, section }: { initialValues?: Record<string, string | undefined>; section: CmsSection }) {
   const router = useRouter()
-  const [settings, setSettings] = useState<SiteSettings>({ ...initialSettings, ...definedSettings(initialValues) })
+  const [settings, setSettings] = useState<SiteSettings>(() => withCleanKickers({ ...initialSettings, ...definedSettings(initialValues) }))
   const [logoFile, setLogoFile] = useState<File | null>(null)
   const [logoPreview, setLogoPreview] = useState(initialValues?.logoUrl ?? '')
   const [pendingFile, setPendingFile] = useState<{ key: PendingFileKey; file: File } | null>(null)
