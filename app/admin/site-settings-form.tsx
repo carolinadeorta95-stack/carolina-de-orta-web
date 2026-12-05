@@ -199,7 +199,7 @@ const initialSettings: SiteSettings = {
   contactInstagram: '',
   contactLinkedin: '',
   propertiesPageKicker: 'PROPIEDADES',
-  propertiesPageTitle: 'ESPACIOS PARA HABITAR',
+  propertiesPageTitle: 'Espacios para habitar.',
   propertiesPageDescription: 'Propiedades seleccionadas en Patagonia.',
   projectsPageKicker: 'PROYECTOS · OPORTUNIDADES',
   projectsPageTitle: 'Ideas que toman forma.',
