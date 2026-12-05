@@ -70,7 +70,7 @@ const sectionLabels: Record<CmsSection, string> = {
 }
 
 const sectionFields: Record<CmsSection, string[]> = {
-  general: ['showServices', 'showProjects', 'showActuality', 'footerCopyright', 'footerRole'],
+  general: ['showProperties', 'showServices', 'showProjects', 'showActuality', 'showAbout', 'showContact', 'footerCopyright', 'footerRole'],
   portada: ['logoUrl', 'brandName', 'heroKicker', 'heroTitle', 'heroDescription', 'heroCta', 'heroImagesJson'],
   introduccion: ['introKicker', 'introTitle', 'introLead', 'introCta'],
   'home-propiedades': ['propertiesKicker', 'propertiesTitle', 'propertiesCta', 'showPropertyShortcuts', 'propertiesSaleLabel', 'propertiesRentLabel', 'homePropertiesMode'],
@@ -231,9 +231,12 @@ const initialSettings: SiteSettings = {
   footerAddress: '',
   footerLegal: '',
   footerCredit: 'Volver arriba ↑',
+  showProperties: 'true',
   showProjects: 'false',
   showActuality: 'false',
   showServices: 'true',
+  showAbout: 'true',
+  showContact: 'true',
   servicesKicker: 'SERVICIOS',
   servicesTitle: 'Acompañamiento profesional.',
   servicesDescription: 'Asesoramiento inmobiliario y económico para compradores, vendedores e inversores en Patagonia.',
@@ -484,6 +487,10 @@ export default function SiteSettingsForm({ initialValues, section }: { initialVa
           <>
           <div className="admin-visibility-options">
             <label className="admin-visibility-option">
+              <span><strong>Propiedades</strong><small className="admin-help">Muestra la sección en la página principal, el enlace de navegación y la página /propiedades. Si está apagada, /propiedades no es accesible.</small></span>
+              <input type="checkbox" checked={valueOf('showProperties') === 'true'} onChange={(event) => update('showProperties', String(event.target.checked))} />
+            </label>
+            <label className="admin-visibility-option">
               <span><strong>Servicios</strong><small className="admin-help">Muestra la sección en la página principal, el enlace de navegación y la página /servicios. Si está apagada, /servicios no es accesible.</small></span>
               <input type="checkbox" checked={valueOf('showServices') === 'true'} onChange={(event) => update('showServices', String(event.target.checked))} />
             </label>
@@ -494,6 +501,14 @@ export default function SiteSettingsForm({ initialValues, section }: { initialVa
             <label className="admin-visibility-option">
               <span><strong>Actualidad</strong><small className="admin-help">Muestra la sección en la página principal, el enlace de navegación y la página /actualidad. Si está apagada, /actualidad no es accesible.</small></span>
               <input type="checkbox" checked={valueOf('showActuality') === 'true'} onChange={(event) => update('showActuality', String(event.target.checked))} />
+            </label>
+            <label className="admin-visibility-option">
+              <span><strong>Sobre mí</strong><small className="admin-help">Muestra la sección en la página principal, el enlace de navegación y la página /sobre-mi. Si está apagada, /sobre-mi no es accesible.</small></span>
+              <input type="checkbox" checked={valueOf('showAbout') === 'true'} onChange={(event) => update('showAbout', String(event.target.checked))} />
+            </label>
+            <label className="admin-visibility-option">
+              <span><strong>Contacto</strong><small className="admin-help">Muestra la sección en la página principal, el enlace de navegación y la página /contacto. Si está apagada, /contacto no es accesible.</small></span>
+              <input type="checkbox" checked={valueOf('showContact') === 'true'} onChange={(event) => update('showContact', String(event.target.checked))} />
             </label>
           </div>
           <div className="admin-subsection">

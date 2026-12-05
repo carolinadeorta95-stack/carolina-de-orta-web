@@ -6,9 +6,12 @@ type SettingsRecord = Record<string, string | undefined>
 
 export function visibilityFromSettings(settings: SettingsRecord): Partial<Record<SectionKey, boolean>> {
   return {
+    propiedades: settings.showProperties !== 'false',
     servicios: settings.showServices !== 'false',
     proyectos: settings.showProjects === 'true',
     actualidad: settings.showActuality === 'true',
+    'sobre-mi': settings.showAbout !== 'false',
+    contacto: settings.showContact !== 'false',
   }
 }
 
