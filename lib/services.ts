@@ -4,6 +4,17 @@ export type Service = {
   description: string
   image: string
   featured: boolean
+  ctaLabel: string
+  ctaUrl: string
+}
+
+export const defaultServiceCtaLabel = 'CONSULTAR'
+export const defaultServiceCtaUrl = '/contacto'
+
+function safeServiceHref(value: unknown) {
+  if (typeof value !== 'string' || !value) return defaultServiceCtaUrl
+  const isInternalPath = value.startsWith('/') && !value.startsWith('//')
+  return isInternalPath || value.startsWith('https://') ? value : defaultServiceCtaUrl
 }
 
 export function parseServices(value: string | undefined): Service[] {
@@ -20,6 +31,8 @@ export function parseServices(value: string | undefined): Service[] {
           description: typeof record.description === 'string' ? record.description : '',
           image: typeof record.image === 'string' ? record.image : '',
           featured: record.featured === true,
+          ctaLabel: typeof record.ctaLabel === 'string' && record.ctaLabel ? record.ctaLabel : defaultServiceCtaLabel,
+          ctaUrl: safeServiceHref(record.ctaUrl),
         },
       ]
     })

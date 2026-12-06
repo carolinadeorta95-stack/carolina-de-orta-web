@@ -2,7 +2,7 @@
 
 import { ChangeEvent, useState } from 'react'
 import { uploadToMedia } from '@/lib/media-storage'
-import { parseServices, type Service } from '@/lib/services'
+import { defaultServiceCtaLabel, defaultServiceCtaUrl, parseServices, type Service } from '@/lib/services'
 
 type ServicesManagerProps = {
   value: string
@@ -24,7 +24,7 @@ export function ServicesManager({ value, onChange }: ServicesManagerProps) {
   }
 
   function addService() {
-    commit([...services, { id: crypto.randomUUID(), title: '', description: '', image: '', featured: false }])
+    commit([...services, { id: crypto.randomUUID(), title: '', description: '', image: '', featured: false, ctaLabel: defaultServiceCtaLabel, ctaUrl: defaultServiceCtaUrl }])
   }
 
   function patchService(id: string, changes: Partial<Service>) {
@@ -86,6 +86,14 @@ export function ServicesManager({ value, onChange }: ServicesManagerProps) {
             <label>
               Descripción
               <textarea rows={4} value={service.description} onChange={(event) => patchService(service.id, { description: event.target.value })} />
+            </label>
+            <label>
+              Texto del enlace
+              <input type="text" value={service.ctaLabel} onChange={(event) => patchService(service.id, { ctaLabel: event.target.value })} />
+            </label>
+            <label>
+              Destino del enlace (ruta interna como /contacto o URL https)
+              <input type="text" value={service.ctaUrl} onChange={(event) => patchService(service.id, { ctaUrl: event.target.value })} />
             </label>
             <label className="admin-checkbox-row">
               <input type="checkbox" checked={service.featured} onChange={(event) => patchService(service.id, { featured: event.target.checked })} />

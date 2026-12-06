@@ -82,7 +82,7 @@ export function PropertiesPage({ properties, images, filterOptions, initialOpera
         })}
         {!visibleProperties.length && <p className="properties-empty" role="status">{dataUnavailable ? 'No se pudo conectar con el catálogo de propiedades en este momento.' : 'No hay propiedades que coincidan con los filtros.'}</p>}
       </section>
-      <WhatsAppFloat url={whatsappUrl} />
+      <WhatsAppFloat url={contactVisible ? whatsappUrl : undefined} />
       <SiteFooter copyright={footerCopyright} role={footerRole} />
     </main>
   )

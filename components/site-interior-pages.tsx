@@ -6,6 +6,7 @@ import { numberedKicker, sectionNumberFor } from '@/lib/section-numbering'
 import { parseServices } from '@/lib/services'
 import { SiteFooter } from '@/components/site-footer'
 import { ContactInquiryForm } from '@/components/contact-inquiry-form'
+import { WhatsAppFloat } from '@/components/whatsapp-float'
 
 type Settings = Record<string, string | undefined>
 
@@ -28,7 +29,7 @@ function parseImageList(value: string | undefined): string[] {
 }
 
 function PageFrame({ children, settings }: { children: React.ReactNode; settings: Settings }) {
-  return <main className="site-shell editorial-page"><SiteHeader brandName={settings.brandName} logoUrl={settings.logoUrl} propertiesLabel={settings.menuProperties} aboutLabel={settings.menuAbout} contactLabel={settings.menuContact} projectsLabel={settings.menuProjects} actualityLabel={settings.menuJournal} projectsVisible={settings.showProjects === 'true'} actualityVisible={settings.showActuality === 'true'} servicesLabel={settings.menuServices} servicesVisible={settings.showServices !== 'false'} propertiesVisible={settings.showProperties !== 'false'} aboutVisible={settings.showAbout !== 'false'} contactVisible={settings.showContact !== 'false'} /><div className="home-container max-w-6xl mx-auto px-6 md:px-12 editorial-page-content">{children}</div><SiteFooter copyright={settings.footerCopyright} role={settings.footerRole} href="/" /></main>
+  return <main className="site-shell editorial-page"><SiteHeader brandName={settings.brandName} logoUrl={settings.logoUrl} propertiesLabel={settings.menuProperties} aboutLabel={settings.menuAbout} contactLabel={settings.menuContact} projectsLabel={settings.menuProjects} actualityLabel={settings.menuJournal} projectsVisible={settings.showProjects === 'true'} actualityVisible={settings.showActuality === 'true'} servicesLabel={settings.menuServices} servicesVisible={settings.showServices !== 'false'} propertiesVisible={settings.showProperties !== 'false'} aboutVisible={settings.showAbout !== 'false'} contactVisible={settings.showContact !== 'false'} /><div className="home-container max-w-6xl mx-auto px-6 md:px-12 editorial-page-content">{children}</div><WhatsAppFloat url={settings.showContact === 'false' ? undefined : settings.contactWhatsapp} /><SiteFooter copyright={settings.footerCopyright} role={settings.footerRole} href="/" /></main>
 }
 
 export function AboutPage({ settings }: { settings: Settings }) {
@@ -98,7 +99,7 @@ export function ServicesPage({ settings }: { settings: Settings }) {
       <h1 className="section-title">{settings.servicesPageTitle || 'Acompañamiento profesional.'}</h1>
       <p className="lead">{settings.servicesPageDescription || 'Acompaño decisiones de compra, venta e inversión con análisis económico y conocimiento del territorio.'}</p>
     </section>
-    {services.length ? <section className="grid gap-x-8 gap-y-14 md:grid-cols-2 lg:grid-cols-3" aria-label="Listado de servicios">{services.map((service) => <article className="flex flex-col gap-4" key={service.id}><div className="relative aspect-[4/3] overflow-hidden bg-neutral-200">{service.image && <Image src={service.image} alt={service.title} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover" />}</div><h2 className="text-xl font-normal">{service.title}</h2><p className="leading-relaxed text-neutral-600">{service.description}</p><Link className="text-link" href="/contacto">CONSULTAR <ArrowRight size={16} /></Link></article>)}</section> : <p className="editorial-empty">Próximamente, nuevos servicios.</p>}
+    {services.length ? <section className="grid gap-6 md:grid-cols-2 lg:grid-cols-3" aria-label="Listado de servicios">{services.map((service) => <article className="flex flex-col border border-neutral-200 bg-white" key={service.id}><div className="relative aspect-[4/3] overflow-hidden bg-neutral-200">{service.image && <Image src={service.image} alt={service.title} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover" />}</div><div className="flex flex-1 flex-col gap-4 p-6"><h2 className="text-xl font-normal tracking-tight">{service.title}</h2><p className="leading-relaxed text-neutral-600">{service.description}</p><Link className="text-link mt-auto" href={service.ctaUrl}>{service.ctaLabel} <ArrowRight size={16} /></Link></div></article>)}</section> : <p className="editorial-empty">Próximamente, nuevos servicios.</p>}
   </PageFrame>
 }
 
