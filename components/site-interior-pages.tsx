@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { SiteHeader } from '@/components/site-header'
 import { numberedKicker, sectionNumberFor } from '@/lib/section-numbering'
-import { parseServices } from '@/lib/services'
+import { parseServices, serviceAnchor } from '@/lib/services'
 import { SiteFooter } from '@/components/site-footer'
 import { ContactInquiryForm } from '@/components/contact-inquiry-form'
 import { WhatsAppFloat } from '@/components/whatsapp-float'
@@ -99,7 +99,7 @@ export function ServicesPage({ settings }: { settings: Settings }) {
       <h1 className="section-title">{settings.servicesPageTitle || 'Acompañamiento profesional.'}</h1>
       <p className="lead">{settings.servicesPageDescription || 'Acompaño decisiones de compra, venta e inversión con análisis económico y conocimiento del territorio.'}</p>
     </section>
-    {services.length ? <section className="grid gap-6 md:grid-cols-2 lg:grid-cols-3" aria-label="Listado de servicios">{services.map((service) => <article className="flex flex-col border border-neutral-200 bg-white" key={service.id}><div className="relative aspect-[4/3] overflow-hidden bg-neutral-200">{service.image && <Image src={service.image} alt={service.title} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover" />}</div><div className="flex flex-1 flex-col gap-4 p-6"><h2 className="text-xl font-normal tracking-tight">{service.title}</h2><p className="leading-relaxed text-neutral-600">{service.description}</p><Link className="text-link mt-auto" href={service.ctaUrl}>{service.ctaLabel} <ArrowRight size={16} /></Link></div></article>)}</section> : <p className="editorial-empty">Próximamente, nuevos servicios.</p>}
+    {services.length ? <section className="grid gap-6 md:grid-cols-2 lg:grid-cols-3" aria-label="Listado de servicios">{services.map((service) => <article id={serviceAnchor(service)} className="flex scroll-mt-24 flex-col overflow-hidden border border-neutral-200 bg-white" key={service.id}><div className="relative aspect-[4/3] overflow-hidden bg-neutral-200">{service.image && <Image src={service.image} alt={service.title} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover" />}</div><div className="flex flex-1 flex-col gap-4 p-6"><h2 className="text-balance break-words text-xl font-normal leading-snug tracking-tight">{service.title}</h2><p className="leading-relaxed text-neutral-600">{service.description}</p><Link className="text-link mt-auto text-sm" href={service.ctaUrl}>{service.ctaLabel} <ArrowRight size={16} /></Link></div></article>)}</section> : <p className="editorial-empty">Próximamente, nuevos servicios.</p>}
   </PageFrame>
 }
 

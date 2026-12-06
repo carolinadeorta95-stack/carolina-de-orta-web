@@ -11,6 +11,16 @@ export type Service = {
 export const defaultServiceCtaLabel = 'CONSULTAR'
 export const defaultServiceCtaUrl = '/contacto'
 
+export function serviceAnchor(service: Pick<Service, 'id' | 'title'>) {
+  const slug = service.title
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+  return slug || service.id
+}
+
 function safeServiceHref(value: unknown) {
   if (typeof value !== 'string' || !value) return defaultServiceCtaUrl
   const isInternalPath = value.startsWith('/') && !value.startsWith('//')
