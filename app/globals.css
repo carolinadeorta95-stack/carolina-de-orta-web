@@ -97,6 +97,9 @@ a { color: inherit; text-decoration: none; }
 .home-page .section-pad { padding-left: 0; padding-right: 0; }
 .site-header { padding-left: 0; padding-right: 0; }
 .site-header .home-container { align-items: center; display: flex; height: 100%; justify-content: space-between; }
+.site-header .header-listing { max-width: none; padding-left: 9vw; padding-right: 9vw; }
+.site-header .header-detail { max-width: 1280px; padding-left: 32px; padding-right: 32px; }
+@media (max-width: 699px) { .site-header .header-listing { padding-left: 7vw; padding-right: 7vw; } .site-header .header-detail { padding-left: 16px; padding-right: 16px; } }
 .home-container { width: 100%; }
 .hero-copy { left: 50%; max-width: 72rem; right: auto; transform: translateX(-50%); width: 100%; }
 .projects-section { display: block; }

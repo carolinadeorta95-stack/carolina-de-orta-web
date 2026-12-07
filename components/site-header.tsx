@@ -21,6 +21,7 @@ type SiteHeaderProps = {
   propertiesVisible?: boolean
   aboutVisible?: boolean
   contactVisible?: boolean
+  contentLayout?: 'default' | 'listing' | 'detail'
 }
 
 export function SiteHeader({
@@ -39,6 +40,7 @@ export function SiteHeader({
   propertiesVisible = true,
   aboutVisible = true,
   contactVisible = true,
+  contentLayout = 'default',
 }: SiteHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const navigationItems = [
@@ -53,7 +55,7 @@ export function SiteHeader({
 
   return (
     <header className="site-header">
-      <div className="home-container max-w-6xl mx-auto px-6 md:px-12">
+      <div className={`home-container max-w-6xl mx-auto px-6 md:px-12${contentLayout === 'listing' ? ' header-listing' : contentLayout === 'detail' ? ' header-detail' : ''}`}>
         <Link className="brand" href="/" aria-label={`${brandName}, inicio`}>
           {logoUrl ? <Image className="brand-logo" src={logoUrl} alt={brandName} width={180} height={54} priority /> : <span>{brandName}</span>}
         </Link>
