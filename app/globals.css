@@ -126,6 +126,11 @@ a { color: inherit; text-decoration: none; }
   width: 100%;
 }
 
+.properties-page > .site-header,
+.property-detail-page > .site-header {
+  padding: 0;
+}
+
 .properties-page > .site-header > .home-container {
   max-width: none;
   padding-left: 9vw;
