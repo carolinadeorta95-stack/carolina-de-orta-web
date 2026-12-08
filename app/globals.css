@@ -134,8 +134,7 @@ a { color: inherit; text-decoration: none; }
   padding: 0;
 }
 
-.properties-page > .site-header > .home-container {
-  max-width: none;
+.properties-page > .site-header .site-header-frame {
   padding-left: 9vw;
   padding-right: 9vw;
 }
@@ -147,7 +146,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 @media (max-width: 700px) {
-  .properties-page > .site-header > .home-container {
+  .properties-page > .site-header .site-header-frame {
     padding-left: 7vw;
     padding-right: 7vw;
   }
