@@ -157,3 +157,11 @@ a { color: inherit; text-decoration: none; }
   }
 }
 
+
+/* Same horizontal gutter as the /propiedades content sections (intro, filters, grid). */
+@media (min-width: 701px) {
+  .properties-page > .site-header .site-header-frame {
+    padding-left: max(7vw, calc((100vw - 1440px) / 2));
+    padding-right: max(7vw, calc((100vw - 1440px) / 2));
+  }
+}
