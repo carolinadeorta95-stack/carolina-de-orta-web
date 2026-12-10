@@ -1,6 +1,7 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
+import { ScrollReveal } from '@/components/scroll-reveal'
 
 export const metadata: Metadata = {
   title: 'Carolina de Orta — Real Estate, Economía y Patagonia',
@@ -42,6 +43,7 @@ export default function RootLayout({
     <html lang="es">
       <body className="antialiased">
         {children}
+        <ScrollReveal />
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
