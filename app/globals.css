@@ -165,3 +165,63 @@ a { color: inherit; text-decoration: none; }
     padding-right: max(7vw, calc((100vw - 1440px) / 2));
   }
 }
+
+/* Hero title and copy scale up on desktop, after the mobile overrides above. */
+@media (min-width: 1024px) {
+  .hero-copy h1 {
+    font-size: clamp(64px, 8vw, 128px);
+  }
+
+  .hero-description {
+    font-size: clamp(16px, 1.25vw, 20px);
+    max-width: 440px;
+  }
+}
+
+/* Static controls: soft transitions on hover and focus. */
+input,
+select,
+textarea {
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: var(--mid);
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px rgba(36, 36, 36, 0.08);
+  outline: none;
+}
+
+a,
+button {
+  transition: color 200ms ease, opacity 200ms ease, text-decoration-color 200ms ease;
+}
+
+.text-link svg {
+  transition: transform 220ms ease;
+}
+
+.text-link:hover svg {
+  transform: translateX(4px);
+}
+
+/* Sections fade in once as they enter the viewport. Hero and property photos are never touched. */
+@media (prefers-reduced-motion: no-preference) {
+  .site-shell .reveal-ready {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 350ms ease-out, transform 350ms ease-out;
+  }
+
+  .site-shell .reveal-ready.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
